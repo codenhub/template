@@ -69,9 +69,6 @@ jobs:
           # pushes this review never makes; it then commits through an API tool
           # the deny list below refuses.
           use_commit_signing: true
-          # Temporary, to find why a review posts nothing (#52): prints Claude's
-          # full output in the run log, which is public. Remove once known.
-          show_full_output: true
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             Review pull request #${{ github.event.issue.number || github.event.pull_request.number }} in ${{ github.repository }}.
