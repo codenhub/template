@@ -9,6 +9,9 @@ on:
     types: [created]
   pull_request_review_comment:
     types: [created]
+  # TEST ONLY (#52): never merge.
+  pull_request:
+    types: [opened, synchronize]
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ jobs:
     # run and a newer one replaces it, so a mention the action would reject
     # must never enter it, or it would discard a maintainer's queued review.
     if: >-
+      github.event_name == 'pull_request' ||
       contains(github.event.comment.body, '@claude') &&
       (github.event_name == 'pull_request_review_comment' || github.event.issue.pull_request) &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
@@ -63,12 +67,13 @@ jobs:
       - name: Review
         uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1.0.293
         env:
-          REQUEST: ${{ github.event.comment.body }}
+          REQUEST: ${{ github.event.comment.body || '@claude review' }}
         with:
           # Otherwise the action writes its token into `.git/config` for git
           # pushes this review never makes; it then commits through an API tool
           # the deny list below refuses.
           use_commit_signing: true
+          show_full_output: true
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             Review pull request #${{ github.event.issue.number || github.event.pull_request.number }} in ${{ github.repository }}.
