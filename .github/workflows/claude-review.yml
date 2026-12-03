@@ -53,6 +53,9 @@ jobs:
         with:
           ref: refs/pull/${{ github.event.issue.number || github.event.pull_request.number }}/head
           fetch-depth: 1
+          # Claude reaches GitHub through `gh`, never git, and could read a token
+          # left on disk, so the checkout keeps none.
+          persist-credentials: false
 
       # `prompt` runs the action in agent mode: no progress comment and no git
       # tools of its own, so the run posts only what the prompt asks for. The
