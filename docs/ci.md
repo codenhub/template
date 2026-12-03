@@ -87,6 +87,16 @@ Turn on "Automatically delete head branches" in the repository's general setting
 
 ## Other workflows
 
-The workflow above verifies; it does not deploy, release or publish. A project that does adds a workflow of its own and documents it here.
+The workflow above verifies; it does not deploy, release or publish. A project that does adds a workflow of its own and documents it here. The one below reviews, on request.
 
 <!-- Release, publish, and deployment workflows, with their triggers and credentials, and what CI still does not cover. -->
+
+### Claude review
+
+`.github/workflows/claude-review.yml` answers an `@claude` mention on a pull request, such as `@claude review`, through `anthropics/claude-code-action`, one of the on-demand reviewers [Contributing](../CONTRIBUTING.md#ai-review) lists. A comment that mentions it starts a run, so does a second mention after new pushes; any other comment starts a job that its condition skips at once. Each run spends the maintainer's Claude subscription, and the action is the gate: it ignores a mention from anyone without write access to the repository, and from bots, since `allowed_non_write_users` and `allowed_bots` are left unset. The job's condition also skips a comment from anyone who is not an owner, member, or collaborator before the job joins its per-pull-request queue: a queue holds one pending run and a newer one replaces it, so a mention the action would reject could otherwise discard a maintainer's queued review. Rejected: a label as the trigger. Adding one takes triage access, a gate no stronger in practice, and a label cannot carry instructions, such as what to focus on, nor ask again without being removed first.
+
+A comment run holds the secret whatever branch it reads, so its first step stops on a pull request from a fork, whose text could steer Claude toward the token. One worth a review is pushed to a branch here first.
+
+The job comments as the Claude GitHub App, which the action reaches through the run's OIDC token (`id-token: write`); the app is installed on the repository. It reads the repository and writes only comments. Claude may read files and run `gh pr view`, `gh pr diff`, and `gh pr comment`, nothing else: `--permission-mode default` makes that list strict, where the action's default, auto mode, may run a tool it leaves out, and `--disallowedTools` takes back what a mention's tag mode grants on its own, file edits and its `git add`, `commit`, `push`, and `rm` wrappers, which the action denies when the matching git command is denied. The job's `contents: read` does not stop a push here: the action pushes with the Claude GitHub App's token, not the run's. The review instructions are appended to the system prompt, so the mention itself can stay `@claude review` or add a focus.
+
+It holds one secret, `CLAUDE_CODE_OAUTH_TOKEN`, made with `claude setup-token` while signed in to the Claude account the reviews should be billed to; which account installed the GitHub App does not matter. It can spend a paid allowance: replace it at once if a run's log ever shows it, and revoke it from the Claude account when the workflow is removed. It is not a required check: a review is asked for, never awaited.

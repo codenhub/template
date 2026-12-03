@@ -136,6 +136,7 @@ Rejected: **the command as a profile value.** Each profile would carry its own c
    It matches any placeholder, including one a document uses that the table above misses, and not a GitHub Actions expression, which starts with `$`, such as `${{ github.ref }}` or `${{true}}`.
 
 5. Run the setup commands, the profile's format fix (`pnpm format:fix` for `node-pnpm`), and the gate. Replacing placeholders of different lengths can leave Markdown tables unaligned, and the format fix re-aligns them so the gate passes.
+6. Set up the reviewers [Contributing](../CONTRIBUTING.md#ai-review) lists, whose settings are account state no file carries: give CodeRabbit, cubic, and Codex access to the repository with automatic reviews off, turn on Codex's code review for it, and make the `CLAUDE_CODE_OAUTH_TOKEN` secret and the Claude GitHub App reach it, as [CI](../docs/ci.md#claude-review) describes. An organization that already turned automatic reviews off, holds the secret at its level, and installed the apps on all its repositories leaves only the Codex step.
 
 The HTML comments in the documents are prompts for what the project writes in each section; the [documentation guidelines](../docs/guidelines/documentation.md#prompts) say what to do with them, and stay in the project once this directory is gone.
 
