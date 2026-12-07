@@ -5,13 +5,13 @@ packages:
 # Every version is declared once, here, and packages refer to it as `catalog:`, so the workspace can never
 # hold two versions of one dependency by accident. A new third-party dependency adds its version here.
 catalog:
-  "@types/node": ^26.6.6
-  "@vitest/coverage-v8": ^5.1.0
-  oxfmt: ^0.76.0
-  oxlint: ^1.91.0
-  prettier: ^3.9.10
+  "@types/node": ^26.6.11
+  "@vitest/coverage-v8": ^5.1.2
+  oxfmt: ^0.81.0
+  oxlint: ^1.96.0
+  prettier: ^3.10.2
   typescript: ^7.0.2
-  vitest: ^5.1.0
+  vitest: ^5.1.2
 
 # Supply-chain rules, applied to every install, local and in CI alike (docs/workspace.md, "Dependency installs").
 # Refuses a transitive dependency that resolves to a git repository or a tarball URL instead of the registry.
