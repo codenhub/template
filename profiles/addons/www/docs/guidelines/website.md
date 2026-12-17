@@ -74,6 +74,7 @@ Rejected: these files written by hand in `public/`. A sitemap edited by hand mis
 
 - A content security policy that allows only the site's own files: `default-src 'none'`, then `'self'` for scripts, styles, images, fonts, and connections; no forms, no `<base>`, no framing. The build therefore inlines nothing: no inline script, `<style>`, `style` attribute, or `data:` URL. A test reads the built pages for any of them, since nothing shows a refused script in `astro dev`. JSON-LD is data, which the policy does not cover.
 - `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Cross-Origin-Opener-Policy: same-origin`, and a `Permissions-Policy` that turns off what the site does not use.
+- `Strict-Transport-Security: max-age=31536000`, so a returning visitor's browser goes straight to HTTPS instead of first asking over plain HTTP, where the redirect could be intercepted. Rejected: `includeSubDomains` and `preload`, which break any subdomain the owner still serves over HTTP, and preload takes months to undo.
 - Caching: files under `/_astro/` are named after their content and kept for a year; pages are revalidated on every visit.
 
 A site that measures a gain from inlining its stylesheet, such as a faster first paint on a slow phone, may inline it and allow `'unsafe-inline'` for styles, recorded in its specification with the measurement.
