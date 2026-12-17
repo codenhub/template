@@ -1,16 +1,16 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { dist, htmlFiles } from "./built";
 import { LOCALES, routing } from "./i18n";
+import { SITE } from "./site";
 
 /**
  * The files the build must write at fixed addresses: Cloudflare's `404-page` handling looks for a `404.html` in the
  * missing path's nearest directory, and crawlers and agents look for the others at the root.
  */
-const dist = join(import.meta.dirname, "../dist");
-
 describe.skipIf(!existsSync(dist))("the build", () => {
   it.each(["robots.txt", "sitemap.xml", "llms.txt", ".well-known/security.txt"])("writes %s", (file) => {
     expect(existsSync(join(dist, file))).toBe(true);
@@ -21,4 +21,42 @@ describe.skipIf(!existsSync(dist))("the build", () => {
     expect(existsSync(join(dist, home, "index.html"))).toBe(true);
     expect(existsSync(join(dist, home, "404.html"))).toBe(true);
   });
+
+  it("links only to addresses it has", () => {
+    const broken = htmlFiles().flatMap((file) => {
+      const html = readFileSync(file, "utf8");
+      return [...html.matchAll(/\s(?:href|src)="([^"]*)"/gi)]
+        .map(([, link = ""]) => link.replaceAll("&amp;", "&"))
+        .filter((link) => !resolves(link, file, html))
+        .map((link) => `${relative(dist, file)}: ${link}`);
+    });
+    expect(broken).toEqual([]);
+  });
 });
+
+/**
+ * Whether `link`, in the page `file` holding `html`, reaches a built file and, when it names one, an element's `id`.
+ * Addresses on other sites are not checked. A link to a directory without its trailing slash counts as broken: it
+ * works, but only through a redirect.
+ */
+function resolves(link: string, file: string, html: string): boolean {
+  const page = new URL(
+    relative(dist, file)
+      .split(sep)
+      .join("/")
+      .replace(/(^|\/)index\.html$/, "$1"),
+    SITE.url,
+  );
+  const url = new URL(link, page);
+  if (url.origin !== page.origin) {
+    return true;
+  }
+  const pathname = decodeURIComponent(url.pathname);
+  const target = join(dist, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
+  if (!existsSync(target)) {
+    return false;
+  }
+  const id = decodeURIComponent(url.hash.slice(1));
+  const content = target === file ? html : readFileSync(target, "utf8");
+  return id === "" || content.includes(`id="${id}"`);
+}
