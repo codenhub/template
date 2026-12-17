@@ -58,9 +58,10 @@ The build writes, from the routes and the text, never by hand:
 | `/sitemap.xml`              | Every page in every language, each with its alternates.                                                    |
 | `/llms.txt`                 | What the site is and the links an agent should read ([llmstxt.org](https://llmstxt.org)).                  |
 | `/.well-known/security.txt` | Where to report a vulnerability, as `SECURITY.md` says, with an expiry a year after each build (RFC 9116). |
+| `/apple-touch-icon.png`     | The favicon as a 180 × 180 PNG on white, for the home screen of Apple's devices, which take no SVG icon.   |
 | `404.html` in each language | Not found, in that language, which Cloudflare serves for a missing address under the language's prefix.    |
 
-Rejected: these files written by hand in `public/`. A sitemap edited by hand misses the next page, and a missing file is noticed only by the crawler that looks for it.
+Rejected: these files written by hand in `public/`. A sitemap edited by hand misses the next page, and a missing file is noticed only by the crawler that looks for it. Also rejected: a web app manifest, which makes a site installable as an app, which a marketing site is not.
 
 ## Search and sharing
 
@@ -73,6 +74,7 @@ Rejected: these files written by hand in `public/`. A sitemap edited by hand mis
 `public/_headers` gives every response:
 
 - A content security policy that allows only the site's own files: `default-src 'none'`, then `'self'` for scripts, styles, images, fonts, and connections; no forms, no `<base>`, no framing. The build therefore inlines nothing: no inline script, `<style>`, `style` attribute, or `data:` URL. A test reads the built pages for any of them, since nothing shows a refused script in `astro dev`. JSON-LD is data, which the policy does not cover.
+- `Strict-Transport-Security: max-age=31536000`, so a returning visitor's browser goes straight to HTTPS instead of first asking over plain HTTP, where the redirect could be intercepted. Rejected: `includeSubDomains` and `preload`, which break any subdomain the owner still serves over HTTP, and preload takes months to undo.
 - `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Cross-Origin-Opener-Policy: same-origin`, and a `Permissions-Policy` that turns off what the site does not use.
 - Caching: files under `/_astro/` are named after their content and kept for a year; pages are revalidated on every visit.
 
@@ -102,4 +104,4 @@ No third parties by default: no analytics, cookies, embeds, font services, or tr
 
 ## Tests
 
-Vitest covers the parts with logic: the dictionaries, the generated files, and the content security policy against the build. A page's look is checked by building it and looking at it, at the bars above, at 360 px wide and on a desktop, in the light and dark themes.
+Vitest covers the parts with logic: the dictionaries, the generated files, and the content security policy against the build. The build tests also follow every link and `src` in the built pages to the site's own addresses, and fail on one with no file, as renaming a page leaves behind. A `#fragment` is not checked: telling an element's `id` from the same text elsewhere takes an HTML parser, a dependency for a link that still lands on the right page. A page's look is checked by building it and looking at it, at the bars above, at 360 px wide and on a desktop, in the light and dark themes.

@@ -6,7 +6,11 @@
 # The pages load only their own files: no inline script or style, no third-party script, font, or image.
 # `astro.config.ts` keeps Astro from inlining anything, and `src/headers.test.ts` checks the build for it.
 # JSON-LD (`<script type="application/ld+json">`) is data, not a script, and the policy does not apply to it.
+#
+# Strict-Transport-Security has the browser use HTTPS for a year, without a plain HTTP request first. It leaves out
+# `includeSubDomains` and `preload`: they would break any subdomain still served over HTTP, and preload is slow to undo.
 /*
+  Strict-Transport-Security: max-age=31536000
   Cache-Control: public, max-age=0, must-revalidate
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: strict-origin-when-cross-origin

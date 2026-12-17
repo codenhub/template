@@ -1,7 +1,9 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
+
+import { dist, htmlFiles } from "./built";
 
 /**
  * The content security policy in public/_headers allows scripts and styles from the site's own files only, so a
@@ -12,16 +14,6 @@ const app = join(import.meta.dirname, "..");
 const headers = readFileSync(join(app, "public/_headers"), "utf8");
 const policy = /^\s*Content-Security-Policy: (.+)$/m.exec(headers)?.[1] ?? "";
 const directive = (name: string) => new RegExp(`(?:^|;\\s*)${name} ([^;]+)`).exec(policy)?.[1]?.trim();
-
-function htmlFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? htmlFiles(join(dir, entry.name))
-      : entry.name.endsWith(".html")
-        ? [join(dir, entry.name)]
-        : [],
-  );
-}
 
 /** Each inline thing the policy refuses in `html`: executable inline scripts, style elements and attributes. */
 function inlineCode(html: string): string[] {
@@ -39,11 +31,8 @@ describe("Content-Security-Policy", () => {
   });
 
   // After `astro build`, as `pnpm verify` runs it before the tests, the built pages are checked too.
-  const dist = join(app, "dist");
   it.skipIf(!existsSync(dist))("matches every built page", () => {
-    const refused = htmlFiles(dist).flatMap((file) =>
-      inlineCode(readFileSync(file, "utf8")).map((code) => [file, code]),
-    );
+    const refused = htmlFiles().flatMap((file) => inlineCode(readFileSync(file, "utf8")).map((code) => [file, code]));
     expect(refused).toEqual([]);
   });
 });
