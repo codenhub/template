@@ -1,0 +1,96 @@
+---
+import "@codenhub/styles";
+import "../styles/site.css";
+
+import favicon from "../assets/favicon.svg";
+import SiteFooter from "../components/site-footer.astro";
+import SiteHeader from "../components/site-header.astro";
+import { LOCALE_INFO, type MessageKey, type SiteI18n } from "../i18n";
+import { absolute, localizedPage } from "../lib/addresses";
+import { PAGES, type Page } from "../routes";
+import { SITE } from "../site";
+
+/**
+ * Every page's document: the head (title, description, canonical address, language alternates, social tags, the
+ * structured data), the skip link, the header, the page, and the footer (docs/guidelines/website.md, "Every page").
+ */
+interface Props {
+  /** The page's translation manager (../i18n, `pageI18n`). */
+  i18n: SiteI18n;
+  /** A page of the site is indexed and has alternates in every language; a not-found page has neither. */
+  page: Page | "not-found";
+}
+
+const { i18n, page } = Astro.props;
+const { t, locale } = i18n;
+const indexed = page !== "not-found";
+
+const META: Record<Page | "not-found", { title: MessageKey; description: MessageKey }> = {
+  home: { title: "meta.title", description: "meta.description" },
+  "not-found": { title: "meta.notFoundTitle", description: "meta.description" },
+};
+
+// A not-found page stands for no address, so its language select and links point at the home page.
+const path = indexed ? PAGES[page] : PAGES.home;
+const { alternates, fallback } = localizedPage(path);
+const canonical = alternates.find((other) => other.locale === locale)?.href ?? fallback;
+const title = t(META[page].title);
+const description = t(META[page].description);
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE.name,
+  url: absolute("/"),
+  inLanguage: locale,
+  publisher: { "@type": "Organization", name: SITE.name, url: absolute("/"), sameAs: [SITE.repository] },
+};
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={favicon.src} type="image/svg+xml" />
+    {
+      indexed ? (
+        <>
+          <link rel="canonical" href={canonical} />
+          {alternates.map((other) => (
+            <link rel="alternate" hreflang={other.locale} href={other.href} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={fallback} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={LOCALE_INFO[locale].og} />
+    {
+      alternates
+        .filter((other) => other.locale !== locale)
+        .map((other) => <meta property="og:locale:alternate" content={LOCALE_INFO[other.locale].og} />)
+    }
+    {/* A social image, 1200 × 630, goes here as `og:image` and `twitter:image` with `summary_large_image`, once
+      the brand has one (docs/guidelines/website.md, "Search and sharing"). */}
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <a class="skip-link btn primary" href="#main">{t("skip")}</a>
+    <SiteHeader i18n={i18n} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter i18n={i18n} path={path} />
+  </body>
+</html>

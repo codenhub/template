@@ -1,0 +1,33 @@
+---
+import logo from "../assets/favicon.svg";
+import { routing, type SiteI18n } from "../i18n";
+import { PAGES } from "../routes";
+import { SITE } from "../site";
+
+interface Props {
+  /** The page's translation manager (../i18n, `pageI18n`). */
+  i18n: SiteI18n;
+}
+
+const { i18n } = Astro.props;
+const { t, locale } = i18n;
+---
+
+<header class="site-header section">
+  <div class="section-content cluster between">
+    <a class="site-header__brand cluster tight" href={routing.localize(PAGES.home, locale)} aria-label={t("header.home")}>
+      <img src={logo.src} alt="" width="32" height="32" />
+      <span class="text-label-lg">{SITE.name}</span>
+    </a>
+    <nav aria-label={t("nav.label")}>
+      <ul class="cluster" role="list">
+        <li>
+          <a class="btn ghost" href={SITE.repository}>
+            <i class="ic-code" aria-hidden="true"></i>
+            {t("nav.source")}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,26 @@
+---
+import { type SiteI18n } from "../i18n";
+import Base from "../layouts/base.astro";
+import { SITE } from "../site";
+
+/** The home page, in the language of `i18n`; each language's file under `src/pages/` renders it. */
+interface Props {
+  /** The page's translation manager (../i18n, `pageI18n`). */
+  i18n: SiteI18n;
+}
+
+const { i18n } = Astro.props;
+const { t } = i18n;
+---
+
+<Base i18n={i18n} page="home">
+  <section class="hero section" aria-labelledby="home-title">
+    <div class="section-content stack loose">
+      <h1 class="text-display" id="home-title">{t("home.title")}</h1>
+      <p class="text-title-sm">{t("home.lede")}</p>
+      <div class="cluster">
+        <a class="btn primary lg" href={SITE.repository}>{t("home.cta")}</a>
+      </div>
+    </div>
+  </section>
+</Base>

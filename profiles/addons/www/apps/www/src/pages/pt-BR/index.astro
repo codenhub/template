@@ -1,0 +1,8 @@
+---
+import HomePage from "../../components/home-page.astro";
+import { pageI18n } from "../../i18n";
+
+const i18n = await pageI18n("pt-BR");
+---
+
+<HomePage i18n={i18n} />

@@ -36,7 +36,7 @@ Rejected alternatives:
 
 ## Core and profiles
 
-The repository root is a stack-neutral core: the process, the agent instructions, the hooks, and the documentation that holds in any language. Each directory under `profiles/` holds one stack's files, at the paths they take in a project. Creating a project lays one profile over the core.
+The repository root is a stack-neutral core: the process, the agent instructions, the hooks, and the documentation that holds in any language. Each directory under `profiles/` holds one stack's files, at the paths they take in a project, except `profiles/addons/`, which holds [add-ons](#add-ons). Creating a project lays one profile over the core.
 
 | Profile     | `{{setup}}`                        | `{{verify}}`  |
 | ----------- | ---------------------------------- | ------------- |
@@ -103,6 +103,30 @@ Rejected: **a JSON list read by a `sh` loop through `jq`.** `jq` is not installe
 
 Rejected: **the command as a profile value.** Each profile would carry its own command for a list that holds the same labels in every stack.
 
+## Add-ons
+
+An add-on is a part some projects of one profile have and others do not, laid over the project after its profile. Each directory under `profiles/addons/` holds one add-on's files, at the paths they take in a project, and a script beside it, `profiles/addons/<name>.sh`, copies them and makes the few changes the profile's files need, then checks each one landed.
+
+| Add-on | Profile     | Adds                                                                                                                                 |
+| ------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `www`  | `node-pnpm` | A public website in `apps/www`: Astro, served by a Cloudflare Worker, with `docs/guidelines/website.md` and `docs/specs/website.md`. |
+
+### Why add-ons
+
+The project's websites drifted: each was built by copying another and telling agents to read the others, so each had something the rest lacked, such as a README, its documentation, a sitemap, or optimized images. A website the template holds, with written standards, gives each new site the same start and something to compare with.
+
+Rejected: **the site inside `node-pnpm`.** Every Node.js project would get a website, libraries and CLIs too, and each one that deletes it would see it as removed in every comparison, with nothing to record that the deletion was meant.
+
+Rejected: **a `node-pnpm-www` profile.** A project takes one profile, so the new one would repeat every file of `node-pnpm`, and the two copies would drift, the problem a split into core and profiles exists to avoid.
+
+### What an add-on may change
+
+An add-on owns its own files whole, as [A file lives in one place](#a-file-lives-in-one-place) says. A file the profile owns gets only the lines its own [steps for adding a package](node-pnpm/docs/tooling.md#adding-a-package) ask for: catalog entries, allowed install scripts, a reference in the root `tsconfig.json`, and a row in `docs/README.md`. The script makes those changes with `sed`, so they are the same each time, and fails when a line it looks for has moved, instead of changing nothing.
+
+Rejected: **the add-on carrying its own copy of those files.** It would replace the profile's whole file, so an improvement to the profile's version would not reach a project with the add-on, and comparing would show the add-on's copy against the profile's.
+
+Rejected: **the changes as steps written in this README.** They are the same few lines for every project, and a step done by hand is a step done differently each time.
+
 ## Creating a project
 
 1. Create the repository from the template, such as with `gh repo create <owner>/<slug> --template codenhub/template --clone`, or copy the template's files into it.
@@ -111,21 +135,23 @@ Rejected: **the command as a profile value.** Each profile would carry its own c
    ```sh
    rm .github/workflows/template.yml .github/dependabot.yml
    cp -R profiles/node-pnpm/. .
+   sh profiles/addons/www.sh  # Only for a project with a public website; see Add-ons.
    rm -r profiles
    ```
 
 3. Replace every placeholder:
 
-   | Placeholder       | Replaced with                               | Example              |
-   | ----------------- | ------------------------------------------- | -------------------- |
-   | `{{name}}`        | The project's display name.                 | `Acme Notes`         |
-   | `{{slug}}`        | The repository and root package name.       | `acme-notes`         |
-   | `{{description}}` | One sentence saying what the project is.    | `A note-taking app.` |
-   | `{{owner}}`       | The GitHub owner, a user or organization.   | `acme`               |
-   | `{{holder}}`      | The copyright holder.                       | `Acme`               |
-   | `{{year}}`        | The year the project was created.           | `2026`               |
-   | `{{setup}}`       | The profile's setup commands, one per line. | From the table above |
-   | `{{verify}}`      | The profile's delivery gate.                | From the table above |
+   | Placeholder       | Replaced with                                | Example              |
+   | ----------------- | -------------------------------------------- | -------------------- |
+   | `{{name}}`        | The project's display name.                  | `Acme Notes`         |
+   | `{{slug}}`        | The repository and root package name.        | `acme-notes`         |
+   | `{{description}}` | One sentence saying what the project is.     | `A note-taking app.` |
+   | `{{owner}}`       | The GitHub owner, a user or organization.    | `acme`               |
+   | `{{holder}}`      | The copyright holder.                        | `Acme`               |
+   | `{{year}}`        | The year the project was created.            | `2026`               |
+   | `{{setup}}`       | The profile's setup commands, one per line.  | From the table above |
+   | `{{verify}}`      | The profile's delivery gate.                 | From the table above |
+   | `{{domain}}`      | The website's domain, with the `www` add-on. | `acme.example`       |
 
 4. Check that no placeholder is left; this prints nothing when none is, and searches files not yet added to git too:
 
@@ -137,6 +163,7 @@ Rejected: **the command as a profile value.** Each profile would carry its own c
 
 5. Run the setup commands, the profile's format fix (`pnpm format:fix` for `node-pnpm`), and the gate. Replacing placeholders of different lengths can leave Markdown tables unaligned, and the format fix re-aligns them so the gate passes.
 6. Set up the reviewers [Contributing](../CONTRIBUTING.md#ai-review) lists, whose settings are account state no file carries: give CodeRabbit, cubic, and Codex access to the repository with automatic reviews off, turn on Codex's code review for it, and make the `CLAUDE_CODE_OAUTH_TOKEN` secret and the Claude GitHub App reach it, as [CI](../docs/ci.md#claude-review) describes. An organization that already turned automatic reviews off, holds the secret at its level, and installed the apps on all its repositories leaves only the Codex step.
+7. With the `www` add-on: list `apps/www` where the README lists the repository's layout, fill in `docs/specs/website.md`, and point the domain at Cloudflare, as `docs/guidelines/website.md` describes under Delivery.
 
 The HTML comments in the documents are prompts for what the project writes in each section; the [documentation guidelines](../docs/guidelines/documentation.md#prompts) say what to do with them, and stay in the project once this directory is gone.
 
@@ -151,6 +178,12 @@ git diff --stat -M --diff-filter=a FETCH_HEAD -- ':(exclude)profiles' \
   ':(exclude)README.md' ':(exclude)LICENSE' ':(exclude)docs/guidelines/brand.md'
 git diff --stat -M --diff-filter=a FETCH_HEAD:profiles/node-pnpm -- \
   ':(exclude)pnpm-lock.yaml' ':(exclude)*.gitkeep'
+```
+
+A project that applied the `www` add-on compares it the same way, as a third command:
+
+```sh
+git diff --stat -M --diff-filter=a FETCH_HEAD:profiles/addons/www
 ```
 
 The first command compares the core, and the second the profile: `FETCH_HEAD:profiles/node-pnpm` is that directory of the template, compared as if it were the repository root. Drop `--stat` to see the changes. Lines starting with `-` are the template's, and lines starting with `+` are the project's. `--diff-filter=a` leaves out files the other side does not have, so the profile's files do not show in the first command, the core's do not show in the second, and neither shows files only the project has. A file the template has and the project deleted shows as removed, and `-M` pairs a file the project moved with its template original, as `docs/{ci.md => pipeline.md}`. A file both moved and mostly rewritten is too different to pair, so it shows as removed; compare it by hand, with `git diff FETCH_HEAD:<template path> HEAD:<project path>`. The fetch adds no remote or ref beyond `FETCH_HEAD`, and changes no tracked file. The commands are POSIX shell; on Windows, run them from Git Bash.
@@ -191,3 +224,5 @@ sh "$template/profiles/hooks.test.sh"
 ```
 
 The clone holds what is committed, so commit first, on a branch; the hook check runs from the working tree. It commits and resets in the clone, which is why it runs there and never in a checkout you work in. On Windows, run these from Git Bash, and give nvm for Windows the version, as the profile's [Tooling](node-pnpm/docs/tooling.md#setup) says.
+
+A second job, `Verify www`, does the same with the `www` add-on, then fills the placeholders with the examples above, since the site's build reads its domain as a URL, and runs `pnpm format:fix` and the gate. Locally, add `sh profiles/addons/www.sh` after the `cp`, and fill the placeholders before `pnpm install`, as the job does.

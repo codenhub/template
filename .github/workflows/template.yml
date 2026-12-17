@@ -48,3 +48,49 @@ jobs:
       - name: Hooks
         run: sh "$RUNNER_TEMP/hooks.test.sh"
         shell: bash
+
+  # The `www` add-on over `node-pnpm`, with the placeholders filled as creating a project fills them: the site's
+  # build reads its domain as a URL, which a placeholder is not.
+  verify-www:
+    name: Verify www
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create a project from node-pnpm with www
+        run: |
+          rm -r .github/workflows/template.yml .github/dependabot.yml
+          cp -R profiles/node-pnpm/. .
+          sh profiles/addons/www.sh
+          rm -r profiles
+          git grep --untracked -lzE '(^|[^$])\{\{[a-z0-9_]+\}\}' | xargs -0 sed -i \
+            -e 's/{{name}}/Acme Notes/g' -e 's/{{slug}}/acme-notes/g' -e 's/{{description}}/A note-taking app./g' \
+            -e 's/{{owner}}/acme/g' -e 's/{{holder}}/Acme/g' -e 's/{{year}}/2026/g' -e 's/{{domain}}/acme.example/g' \
+            -e 's/{{setup}}/pnpm install/g' -e 's/{{verify}}/pnpm verify/g'
+          ! git grep --untracked -nE '(^|[^$])\{\{[a-z0-9_]+\}\}'
+        shell: bash
+
+      # The setup action's steps, but with a plain install: the profile's lockfile has none of the add-on's
+      # dependencies, and a new project writes them into it on its first `pnpm install`, as this does.
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      # pnpm freezes the lockfile by default when `CI` is set.
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      # Filling placeholders of other lengths leaves Markdown tables unaligned, as creating a project does.
+      - name: Format
+        run: pnpm format:fix
+
+      - name: Verify
+        run: pnpm verify
+
