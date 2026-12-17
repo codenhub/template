@@ -104,4 +104,4 @@ No third parties by default: no analytics, cookies, embeds, font services, or tr
 
 ## Tests
 
-Vitest covers the parts with logic: the dictionaries, the generated files, and the content security policy against the build. The build tests also follow every link and `src` in the built pages to the site's own addresses, and fail on one with no file or no element with its `#id`, as renaming a page or a section leaves behind. A page's look is checked by building it and looking at it, at the bars above, at 360 px wide and on a desktop, in the light and dark themes.
+Vitest covers the parts with logic: the dictionaries, the generated files, and the content security policy against the build. The build tests also follow every link and `src` in the built pages to the site's own addresses, and fail on one with no file, as renaming a page leaves behind. A `#fragment` is not checked: telling an element's `id` from the same text elsewhere takes an HTML parser, a dependency for a link that still lands on the right page. A page's look is checked by building it and looking at it, at the bars above, at 360 px wide and on a desktop, in the light and dark themes.

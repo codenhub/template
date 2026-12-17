@@ -33,7 +33,7 @@ describe.skipIf(!existsSync(dist))("the build", () => {
       const html = readFileSync(file, "utf8");
       return [...html.matchAll(/\s(?:href|src)="([^"]*)"/gi)]
         .map(([, link = ""]) => link.replaceAll("&amp;", "&"))
-        .filter((link) => !resolves(link, file, html))
+        .filter((link) => !resolves(link, file))
         .map((link) => `${relative(dist, file)}: ${link}`);
     });
     expect(broken).toEqual([]);
@@ -41,11 +41,12 @@ describe.skipIf(!existsSync(dist))("the build", () => {
 });
 
 /**
- * Whether `link`, in the page `file` holding `html`, reaches a built file and, when it names one, an element's `id`.
- * Addresses on other sites are not checked. A link to a directory without its trailing slash counts as broken: it
- * works, but only through a redirect.
+ * Whether `link`, in the page `file`, reaches a built file. Addresses on other sites are not checked, nor is a
+ * `#fragment`: telling an element's `id` from the same text in a comment or another attribute takes an HTML parser,
+ * a dependency for a link that still lands on the right page. A link to a directory without its trailing slash counts
+ * as broken: it works, but only through a redirect.
  */
-function resolves(link: string, file: string, html: string): boolean {
+function resolves(link: string, file: string): boolean {
   const page = new URL(
     relative(dist, file)
       .split(sep)
@@ -60,15 +61,5 @@ function resolves(link: string, file: string, html: string): boolean {
   const pathname = decodeURIComponent(url.pathname);
   const target = join(dist, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
   // A directory is no file: `/pt-BR` without its slash is reached only through a redirect.
-  if (!statSync(target, { throwIfNoEntry: false })?.isFile()) {
-    return false;
-  }
-  const id = decodeURIComponent(url.hash.slice(1));
-  if (id === "") {
-    return true;
-  }
-  const content = target === file ? html : readFileSync(target, "utf8");
-  // Only in an element's opening tag, outside comments, which may hold markup: text shows `<` as `&lt;`.
-  const markup = content.replaceAll(/<!--[\s\S]*?-->/g, "");
-  return [...markup.matchAll(/<[a-z][^>]*?\sid="([^"]*)"/gi)].some(([, value]) => value === id);
+  return statSync(target, { throwIfNoEntry: false })?.isFile() === true;
 }
