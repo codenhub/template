@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import sharp from "sharp";
@@ -59,10 +59,14 @@ function resolves(link: string, file: string, html: string): boolean {
   }
   const pathname = decodeURIComponent(url.pathname);
   const target = join(dist, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
-  if (!existsSync(target)) {
+  // A directory is no file: `/pt-BR` without its slash is reached only through a redirect.
+  if (!statSync(target, { throwIfNoEntry: false })?.isFile()) {
     return false;
   }
   const id = decodeURIComponent(url.hash.slice(1));
+  if (id === "") {
+    return true;
+  }
   const content = target === file ? html : readFileSync(target, "utf8");
-  return id === "" || content.includes(`id="${id}"`);
+  return [...content.matchAll(/\sid="([^"]*)"/g)].some(([, value]) => value === id);
 }
