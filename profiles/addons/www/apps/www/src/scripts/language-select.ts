@@ -11,10 +11,14 @@ export function initLanguageSelect(): void {
   }
   const initial = select.value;
   select.addEventListener("change", () => {
-    const target = select.value;
+    // Only a page of this site: an option's value is a path the build wrote, never another origin.
+    const target = new URL(select.value, location.href);
     // Put the select back, so returning with the back button does not show the other language as chosen.
     select.value = initial;
-    location.href = target + sectionHash();
+    if (target.origin !== location.origin) {
+      return;
+    }
+    location.assign(target.pathname + sectionHash());
   });
   links.hidden = true;
   wrapper.hidden = false;

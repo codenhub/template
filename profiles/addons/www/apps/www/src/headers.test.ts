@@ -25,10 +25,10 @@ function htmlFiles(dir: string): string[] {
 
 /** Each inline thing the policy refuses in `html`: executable inline scripts, style elements and attributes. */
 function inlineCode(html: string): string[] {
-  const scripts = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)]
-    .filter(([, attributes = ""]) => !/\ssrc=/.test(attributes) && !/type="application\/ld\+json"/.test(attributes))
+  const scripts = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script\s*>/gi)]
+    .filter(([, attributes = ""]) => !/\ssrc=/i.test(attributes) && !/type="application\/ld\+json"/i.test(attributes))
     .map(([tag]) => tag.slice(0, 80));
-  const styles = [...html.matchAll(/<style[\s>]|\sstyle="/g)].map(([match]) => match.trim());
+  const styles = [...html.matchAll(/<style[\s>]|\sstyle=/gi)].map(([match]) => match.trim());
   return [...scripts, ...styles];
 }
 
