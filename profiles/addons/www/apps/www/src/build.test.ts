@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { dist, htmlFiles } from "./built";
@@ -9,7 +10,7 @@ import { SITE } from "./site";
 
 /**
  * The files the build must write at fixed addresses: Cloudflare's `404-page` handling looks for a `404.html` in the
- * missing path's nearest directory, and crawlers and agents look for the others at the root.
+ * missing path's nearest directory, and crawlers, agents, and Apple's devices look for the others at the root.
  */
 describe.skipIf(!existsSync(dist))("the build", () => {
   it.each(["robots.txt", "sitemap.xml", "llms.txt", ".well-known/security.txt"])("writes %s", (file) => {
@@ -20,6 +21,11 @@ describe.skipIf(!existsSync(dist))("the build", () => {
     const home = routing.localize("/", locale);
     expect(existsSync(join(dist, home, "index.html"))).toBe(true);
     expect(existsSync(join(dist, home, "404.html"))).toBe(true);
+  });
+
+  it("writes an opaque 180 × 180 apple-touch-icon.png", async () => {
+    const icon = await sharp(join(dist, "apple-touch-icon.png")).metadata();
+    expect(icon).toMatchObject({ format: "png", width: 180, height: 180, hasAlpha: false });
   });
 
   it("links only to addresses it has", () => {
