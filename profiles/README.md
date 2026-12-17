@@ -213,7 +213,7 @@ git grep -nE 'project:(start|end)|\.template/'
 
 ## Changing the template
 
-`.github/workflows/template.yml` creates a project from each profile, with the steps above on its own checkout, runs that profile's gate, and then runs `profiles/hooks.test.sh`, which commits through the created project's hooks and checks what each one accepts, refuses, and rewrites; it is the check branch protection requires. The gate checks files, not hooks, so without that script a broken hook would reach every new project with nothing failing. To run the same locally, create a project in a scratch clone:
+`.github/workflows/template.yml` creates a project from each profile, with the steps above on its own checkout, runs that profile's gate, and then runs `profiles/hooks.test.sh`, which commits through the created project's hooks and checks what each one accepts, refuses, and rewrites. A last job, `Verify`, passes only when every other job passed; it is the check branch protection requires, so a new profile or add-on job is added to its `needs`, not to the repository settings. The gate checks files, not hooks, so without that script a broken hook would reach every new project with nothing failing. To run the same locally, create a project in a scratch clone:
 
 ```sh
 template="$(pwd)" && dir="$(mktemp -d)/check" && git clone --quiet . "$dir" && cd "$dir"

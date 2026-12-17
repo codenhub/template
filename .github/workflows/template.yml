@@ -16,9 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  # Named `Verify`, the check branch protection requires, while `node-pnpm` is the only profile.
-  verify:
-    name: Verify
+  verify-node-pnpm:
+    name: Verify node-pnpm
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -94,3 +93,20 @@ jobs:
       - name: Verify
         run: pnpm verify
 
+  # The check branch protection requires, so a new profile or add-on job needs no settings change: list it in
+  # `needs`. A job skipped because one it needs failed counts as passing a required check, so this one always runs
+  # and checks each result itself.
+  verify:
+    name: Verify
+    needs: [verify-node-pnpm, verify-www]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every job passed
+        run: |
+          echo "$RESULTS"
+          [ "$(echo "$RESULTS" | jq -r 'map(.result) | unique | join(",")')" = success ]
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        shell: bash
