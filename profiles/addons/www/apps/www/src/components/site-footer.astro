@@ -1,0 +1,58 @@
+---
+import { LOCALE_INFO, routing, type SiteI18n } from "../i18n";
+
+interface Props {
+  /** The page's translation manager (../i18n, `pageI18n`). */
+  i18n: SiteI18n;
+  /** The page's canonical path (../routes), which the language select opens in each language. */
+  path: string;
+}
+
+const { i18n, path } = Astro.props;
+const { t, locale } = i18n;
+const languages = routing.localizeAll(path).map((page) => ({ ...page, name: LOCALE_INFO[page.locale].name }));
+---
+
+<footer class="site-footer section">
+  <div class="section-content cluster between">
+    <p>{t("footer.rights", { year: new Date().getFullYear() })}</p>
+    {/* Links that work without JavaScript; ../scripts/language-select.ts swaps them for the select. */}
+    <nav aria-label={t("footer.language")} data-language-links>
+      <ul class="cluster" role="list">
+        {
+          languages.map((other) => (
+            <li>
+              <a
+                href={other.pathname}
+                hreflang={other.locale}
+                lang={other.locale}
+                aria-current={other.locale === locale ? "true" : undefined}
+              >
+                {other.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="input-group sm" data-language-select hidden>
+      <i class="ic-globe" aria-hidden="true"></i>
+      <label class="visually-hidden" for="language">{t("footer.language")}</label>
+      <select class="select sm" id="language">
+        {
+          languages.map((other) => (
+            <option value={other.pathname} lang={other.locale} selected={other.locale === locale}>
+              {other.name}
+            </option>
+          ))
+        }
+      </select>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { initLanguageSelect } from "../scripts/language-select";
+
+  initLanguageSelect();
+</script>

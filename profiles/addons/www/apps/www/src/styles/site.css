@@ -1,0 +1,52 @@
+/*
+ * The site's theme and the few rules no `@codenhub/styles` class covers. The brand is set through the package's
+ * tokens (node_modules/@codenhub/styles/docs/usage/theming.md), never by restyling its classes: they sit in CSS
+ * layers, so an unlayered rule here beats them on the same element whatever its specificity.
+ */
+
+/* The icons' base rules, which let --ic-size and --ic-color reach an inlined icon. A frontmatter
+   `import "@codenhub/icons"` loads the package's JavaScript instead (apps/www/AGENTS.md). */
+@import "@codenhub/icons";
+
+:root {
+  /* The brand's colors and typefaces go here, such as --color-primary and --font-default. */
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  translate: 0 -200%;
+}
+
+.skip-link:focus-visible {
+  translate: none;
+}
+
+.site-header,
+.site-footer {
+  padding-block: 1rem;
+}
+
+.site-header__brand {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero {
+  min-block-size: 70svh;
+  display: grid;
+  align-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

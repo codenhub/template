@@ -1,0 +1,20 @@
+# The response headers for every page and file of the site (docs/guidelines/website.md, "Security headers").
+# Cloudflare applies them to static assets: https://developers.cloudflare.com/workers/static-assets/headers/
+# A request gets the headers of every rule it matches; a header set twice is joined with a comma, so a later rule
+# detaches one ("! Name") before setting its own.
+#
+# The pages load only their own files: no inline script or style, no third-party script, font, or image.
+# `astro.config.ts` keeps Astro from inlining anything, and `src/headers.test.ts` checks the build for it.
+# JSON-LD (`<script type="application/ld+json">`) is data, not a script, and the policy does not apply to it.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# Named after a hash of their content, so a changed file has a new address and these can be kept for good.
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

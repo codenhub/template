@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo",
+    // The browser for the page scripts, and Node.js for the build-time modules and the tests.
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "astro/client"]
+  },
+  // The `.astro` files hold markup and call into `src/`, which this project checks. `.astro/types.d.ts` is written
+  // by `astro build` or `astro sync` and declares the `astro:*` modules.
+  "include": ["src/**/*.ts", "astro.config.ts", "vitest.config.ts", ".astro/types.d.ts"]
+}

@@ -1,0 +1,8 @@
+---
+import NotFoundPage from "../../components/not-found-page.astro";
+import { pageI18n } from "../../i18n";
+
+const i18n = await pageI18n("pt-BR");
+---
+
+<NotFoundPage i18n={i18n} />

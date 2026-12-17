@@ -1,0 +1,25 @@
+{
+  "name": "@{{slug}}/www",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The public website of {{name}}, as static files served by a Cloudflare Worker.",
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "deploy": "astro build && wrangler deploy",
+    "deploy:check": "astro build && wrangler deploy --dry-run",
+    "dev": "astro dev",
+    "preview": "astro build && wrangler dev"
+  },
+  "devDependencies": {
+    "@codenhub/i18n": "catalog:",
+    "@codenhub/icons": "catalog:",
+    "@codenhub/styles": "catalog:",
+    "@types/node": "catalog:",
+    "astro": "catalog:",
+    "frisket": "catalog:",
+    "sharp": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

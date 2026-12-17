@@ -1,0 +1,26 @@
+---
+import { routing, type SiteI18n } from "../i18n";
+import Base from "../layouts/base.astro";
+import { PAGES } from "../routes";
+
+/** The not-found page, in the language of `i18n`, which Cloudflare serves for a missing address under its prefix. */
+interface Props {
+  /** The page's translation manager (../i18n, `pageI18n`). */
+  i18n: SiteI18n;
+}
+
+const { i18n } = Astro.props;
+const { t, locale } = i18n;
+---
+
+<Base i18n={i18n} page="not-found">
+  <section class="hero section" aria-labelledby="not-found-title">
+    <div class="section-content narrow stack loose">
+      <h1 class="text-title-lg" id="not-found-title">{t("notFound.title")}</h1>
+      <p>{t("notFound.body")}</p>
+      <div class="cluster">
+        <a class="btn primary" href={routing.localize(PAGES.home, locale)}>{t("notFound.home")}</a>
+      </div>
+    </div>
+  </section>
+</Base>
