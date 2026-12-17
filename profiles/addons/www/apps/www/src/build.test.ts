@@ -68,5 +68,6 @@ function resolves(link: string, file: string, html: string): boolean {
     return true;
   }
   const content = target === file ? html : readFileSync(target, "utf8");
-  return [...content.matchAll(/\sid="([^"]*)"/g)].some(([, value]) => value === id);
+  // Only in an element's opening tag: a comment starts with `<!`, and text shows `<` as `&lt;`.
+  return [...content.matchAll(/<[a-z][^>]*?\sid="([^"]*)"/gi)].some(([, value]) => value === id);
 }
