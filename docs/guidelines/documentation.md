@@ -1,6 +1,6 @@
 ---
 status: IMPLEMENTED
-last_updated: 2026-11-23
+last_updated: 2026-12-17
 scope: How documentation under `docs/` is structured, maintained, interpreted, and written, including this document.
 ---
 
@@ -76,6 +76,8 @@ Delete a document once it no longer describes current or intended direction, in 
 
 A document that settles a choice MUST say why. Where real alternatives existed, it SHOULD name the ones it rejected and, briefly, why each lost. A decision recorded without its reason can only be obeyed or overruled, not judged, and the next reader reopens it.
 
+Keep both short: the reason in a sentence, and each rejected alternative in one line, as in "Rejected: X, because Y." The argument in full, the cases tried, and the measurements go in the pull request, linked as below.
+
 Record the reason, not the history behind it. A document states what is true now: "Do X", "Don't do Y", "Do X when Y", and the reason X is right. It does not tell how the decision came about, what was measured on which date, how many files did something when the rule was written, or what an earlier version of the document said. That evidence belongs in the commit and the pull request that make the change, where Git keeps it with the date it held. A count goes stale the day after it is written, and a story of how a rule arose makes the reader dig the rule out of it.
 
 A decision MAY link the issue, pull request, or commit that holds its evidence, as in "Decided in #203". A link points to the history without retelling it, so someone judging the decision can find what it weighed. One link per decision, next to its reason; a list of everything tried, measured, and dropped stays in Git. Rejected: no links at all, which leaves a reader no way to check a decision before reopening it. Rejected: the evidence written into the document, which turns it into a record of what happened, long and describing behavior the code no longer has.
@@ -148,9 +150,11 @@ Every document is listed in [`docs/README.md`](../README.md). Adding, moving, or
 
 ## Writing
 
-### Explain, don't compress
+### Rules are terse, explanations are not
 
-The usual failure is a sentence that names five behaviors so each counts as mentioned. Unpack it. For each behavior, say what happens, why when the reason helps the reader predict related behavior, and what to do about it, with an example when it is not obvious.
+A document that states rules, such as a guideline, a specification, a reference, `CONTRIBUTING.md`, or an `AGENTS.md`, is read in full on most tasks, by people and agents who know the domain, so its length is paid on every read. State each rule once, in the fewest words that state it exactly, with its reason as [Recording decisions](#recording-decisions) describes. Rejected: explaining rules the way a guide explains features, because the cost repeats on every task while the reader gains nothing they did not know.
+
+Text that explains what the project ships to someone who does not know it, such as a guide, a README, API documentation, or an error message, is the opposite case: its usual failure is a sentence that names five behaviors so each counts as mentioned. Unpack it. For each behavior, say what happens, why when the reason helps the reader predict related behavior, and what to do about it, with an example when it is not obvious.
 
 Before, compliant but unusable:
 
