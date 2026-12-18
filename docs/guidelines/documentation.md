@@ -76,7 +76,7 @@ Delete a document once it no longer describes current or intended direction, in 
 
 A document that settles a choice MUST say why. Where real alternatives existed, it SHOULD name the ones it rejected and, briefly, why each lost. A decision recorded without its reason can only be obeyed or overruled, not judged, and the next reader reopens it.
 
-Keep both short: the reason in a sentence, and each rejected alternative in one line, as in "Rejected: X, because Y." The argument in full, the cases tried, and the measurements go in the pull request, linked as below.
+Keep both short: the reason in a sentence, and each rejected alternative in one line, as in "Rejected: X, because Y."
 
 Record the reason, not the history behind it. A document states what is true now: "Do X", "Don't do Y", "Do X when Y", and the reason X is right. It does not tell how the decision came about, what was measured on which date, how many files did something when the rule was written, or what an earlier version of the document said. That evidence belongs in the commit and the pull request that make the change, where Git keeps it with the date it held. A count goes stale the day after it is written, and a story of how a rule arose makes the reader dig the rule out of it.
 
