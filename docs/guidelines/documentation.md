@@ -150,11 +150,13 @@ Every document is listed in [`docs/README.md`](../README.md). Adding, moving, or
 
 ## Writing
 
-### Rules are terse, explanations are not
+### Terse for contributors, explained for users
 
-A document that states rules, such as a guideline, a specification, a reference, `CONTRIBUTING.md`, or an `AGENTS.md`, is read in full on most tasks, by people and agents who know the domain, so its length is paid on every read. State each rule once, in the fewest words that state it exactly, with its reason as [Recording decisions](#recording-decisions) describes. Rejected: explaining rules the way a guide explains features, because the cost repeats on every task while the reader gains nothing they did not know.
+The split is by reader, not by kind of document.
 
-Text that explains what the project ships to someone who does not know it, such as a guide, a README, API documentation, or an error message, is the opposite case: its usual failure is a sentence that names five behaviors so each counts as mentioned. Unpack it. For each behavior, say what happens, why when the reason helps the reader predict related behavior, and what to do about it, with an example when it is not obvious.
+Text for contributors, the people and agents working in this repository, is terse: `CONTRIBUTING.md`, every `AGENTS.md`, and everything under `docs/` except `docs/guides/`, which includes guidelines, specifications, and references such as `docs/workspace.md` and `docs/ci.md`. It is read in full on most tasks, by readers who know the domain, so its length is paid on every read. State each rule or fact once, in the fewest words that state it exactly, with its reason as [Recording decisions](#recording-decisions) describes. Rejected: explaining it the way a guide explains features, because the cost repeats on every task while the reader gains nothing they did not know.
+
+Text for users, the people who use, run, or integrate with what the project ships, is explained: `docs/guides/`, the README of a package or app, the API documentation of what a package exports, and error messages. Its usual failure is a sentence that names five behaviors so each counts as mentioned. Unpack it. For each behavior, say what happens, why when the reason helps the reader predict related behavior, and what to do about it, with an example when it is not obvious.
 
 Before, compliant but unusable:
 
