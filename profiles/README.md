@@ -14,25 +14,18 @@ When someone wants to, they compare their project with the template's current ve
 - **The project's is better:** the project files an issue or a pull request on the template, or simply keeps its version.
 - **The difference is the project's own,** such as its name, its packages, or a rule only it needs: the project keeps it.
 
-Nothing records the outcome, so a difference the project keeps on purpose shows up again in the next comparison. That is accepted: a comparison is run by choice, rarely, and never blocks CI, so seeing the same intentional difference again costs a moment of reading, while recording it would need state in the project, which is the tie this design removes.
+Nothing records the outcome, so a difference the project keeps on purpose shows up again in the next comparison. That is accepted: a comparison is run by choice, rarely, and never blocks CI, while recording the outcome would need state in the project, the tie this design removes.
 
 ### Why
 
-The earlier design kept `.template/manifest.json` in every project. The manifest assigned each template file a class, `canonical`, `blocks`, or `seed`; recorded the template commit the project last synced with; and listed exceptions. A checker, `.template/check.mjs`, ran in CI and failed on any difference from the template outside a `project:start`/`project:end` block, unless an exception was listed.
+A project gets to outgrow a file without bookkeeping, keeps no tie that means nothing to someone who never knew the template, and compares by asking which version is better, which a two-way diff against the template's current version answers directly.
 
-That design assumed projects would follow the template and send their improvements back to it. It did not weigh what happens when they do not:
-
-- **A project that outgrows a file must do bookkeeping to keep its improvement.** Every local improvement to a `canonical` file, or to the template's text in a `blocks` file, failed CI until it was upstreamed or listed as an exception. Upstreaming is a choice the project gets to make, not a precondition for its own CI.
-- **The ties are permanent.** The manifest, the markers in about twenty files, the CI step, and the agent instructions about them stayed in the project for good, and made no sense to anyone who never knew the template.
-- **The answer it gave was not the one needed.** A recorded base commit answers "what changed in the template, and what did the project change, since the last sync". The question a comparison actually asks is "which version is better", and a two-way diff against the template's current version answers that directly.
-
-Rejected alternatives:
-
-- **Keep the manifest, but warn instead of failing.** The ties stay, and nobody acts on a warning that appears in every CI run.
-- **Infer the base instead of recording it.** Matching the project's files against every historical template version finds the commit each one came from, without storing anything. It answers the same "since when" question as the recorded base, which is not the question being asked.
-- **Record the base outside the tree:** in a commit trailer, which a squash merge can drop; in git notes, which are not pushed or fetched by default; or in a registry kept in the template repository, which the project's contributors cannot see. Each keeps a tie, only out of sight.
-- **Record declined differences, so they stop reappearing.** That needs state in the project, the tie this design removes.
-- **Automate the comparison,** with a script that assembles the core and a profile, or a branch per profile that the template's CI publishes. Both bring back machinery for a step that is meant to be a person's or an agent's judgment, run when they choose; two plain `git diff` commands, below, see the core and the profile without either.
+- Rejected: **`.template/manifest.json`, the earlier design,** which classed each file, recorded the last synced template commit, and failed CI on any difference outside a marked block unless it was listed as an exception. Every local improvement failed CI until it was upstreamed or listed, the ties stayed for good, and a recorded base answers "what changed since the last sync", not "which version is better".
+- Rejected: **the manifest, warning instead of failing.** The ties stay, and nobody acts on a warning that appears in every run.
+- Rejected: **inferring the base** by matching files against every historical template version. It answers the same "since when" question.
+- Rejected: **the base in a commit trailer, git notes, or a registry in the template repository.** A squash merge can drop a trailer, notes are not pushed or fetched by default, and the project's contributors cannot see the registry; each keeps a tie, only out of sight.
+- Rejected: **recording declined differences** so they stop reappearing, which needs state in the project.
+- Rejected: **automating the comparison,** with a script that assembles the core and a profile or a branch per profile that CI publishes. It brings back machinery for a judgment call; two `git diff` commands, below, see the core and the profile without it.
 
 ## Core and profiles
 
@@ -42,15 +35,15 @@ The repository root is a stack-neutral core: the process, the agent instructions
 | ----------- | ---------------------------------- | ------------- |
 | `node-pnpm` | `nvm install`, then `pnpm install` | `pnpm verify` |
 
-Rejected: **one template repository per stack.** Each would be simpler alone, but every change to the process, the agent instructions, or the documentation guidelines would be repeated in each repository, and they would drift apart. Keeping the core in one place is the reason to split at all.
+Rejected: **one template repository per stack,** which would repeat every change to the process, the agent instructions, or the documentation guidelines in each repository until they drift apart.
 
 ### Profile values fill the core
 
 The core never names a stack's command; it holds `{{setup}}`, the setup commands, and `{{verify}}`, the delivery gate, which creation fills from the table above as it fills `{{name}}`. `AGENTS.md`, `CONTRIBUTING.md`, the pull request template, and the README then show the real command in a created project. Anything about the stack beyond those values, such as where versions are pinned or how the hooks are set up by hand, is in the profile's documents.
 
-Rejected: **pointers only,** where the core says "the gate `CONTRIBUTING.md` names" and never the command. Nothing is filled in, but every reader takes an extra hop to reach the command, and an agent reads a reference where it needs a command to run. The cost of the values is two more placeholders, which a comparison shows as differences on the lines that hold them, as it already shows `{{name}}`.
+Rejected: **pointers only,** where the core never names the command, which costs every reader a hop and gives an agent a reference where it needs a command. The values cost two placeholders, which a comparison shows like `{{name}}`.
 
-Rejected: **one runner command in every project,** such as `just verify` or `make verify`. Agents would get one command to call everywhere, but every project would need that runner installed, `make` is poor on Windows, and the command it ran would still differ per stack, so documents would still have to say what it does.
+Rejected: **one runner command in every project,** such as `just verify` or `make verify`, which every project would have to install, `make` is poor on Windows, and the command it runs would still differ per stack.
 
 ### Profile documents have fixed paths
 
@@ -65,23 +58,23 @@ Every profile provides the same four documents, at the same paths, so the core a
 
 A document's title names the stack, as "TypeScript guidelines" does; only its path is fixed. A core document says what holds in any language and links to the profile's document for the rest, and states a rule once, in whichever of the two owns it. In this repository those links point at files under `profiles/`, so they resolve only in a created project.
 
-Rejected: **documents named after the stack,** such as `docs/guidelines/typescript.md`. The name says more, but the core's links and the index would then differ per profile, which would make them profile values too, or make the index the profile's.
+Rejected: **documents named after the stack,** such as `docs/guidelines/typescript.md`, which would make the core's links and the index differ per profile.
 
 ### A file lives in one place
 
 A file that holds both core content and stack content, such as `.gitignore`, `.editorconfig`, `.github/dependabot.yml`, and `.github/workflows/ci.yml`, belongs whole to the profile. Nothing merges two files, so what a project gets is a copy of a file, and what it compares with is that file. The template's own `.github/dependabot.yml` is the one path at both levels: it is template-only, deleted before the profile's takes its place.
 
-Rejected: **merging a core part and a profile part,** such as a core `.gitignore` with the profile's lines appended. It saves repeating a core improvement in each profile, but it needs a merge rule per format, YAML for `ci.yml` and lines for `.gitignore`, and a comparison would have to repeat the merge to show what the project started from. With one profile, there is nothing to repeat yet.
+Rejected: **merging a core part and a profile part,** such as a core `.gitignore` with the profile's lines appended, which needs a merge rule per format and a comparison that repeats the merge, to save repeating changes across profiles when there is only one.
 
 ### All hooks are `sh`, with commands the profile declares
 
 `commit-msg` and `pre-push` are plain `sh` and stack-neutral. `pre-commit` is a stack-neutral `sh` dispatcher: it handles staged and partly staged files, and sources `.githooks/profile.sh`, which the profile provides. That file sets `PROFILE_EXTENSIONS`, a `grep -E` pattern for the extensions any of its checks reads, and `PROFILE_FIX_HINT`, the commands that fix what they report, and defines `profile_fix` and `profile_check`, which take a list of files and usually call `on_ext`, a helper the hook provides that runs a command over the files with matching extensions. Without `profile.sh`, as at this repository's root, the hook runs no checks and says so. Setup points git at the hooks with `git config core.hooksPath .githooks`, which `node-pnpm` runs from `pnpm prepare`.
 
-Rejected: **hooks per profile,** keeping a Node `pre-commit` in `node-pnpm` and writing another for each stack. The staged-file handling is the hard part of the hook, with its own traps in `.githooks/AGENTS.md`, and it would be copied into every profile.
+Rejected: **hooks per profile,** which would copy the staged-file handling, the hard part with its own traps in `.githooks/AGENTS.md`, into every profile.
 
-Rejected: **a plain data file** listing extension, fix command, and check command. It would look safer than shell code, but the hook is already shell code from the same repository, so it would add no protection, and the hook would need a parser for it whose quoting of arguments is where it would go wrong.
+Rejected: **a plain data file** of extensions and commands, which adds no protection over shell code from the same repository and needs a parser whose argument quoting is where it would go wrong.
 
-A gap found in review of [codenhub/template#18](https://github.com/codenhub/template/pull/18), where a project's other formatter was run by the hook but not by `pnpm format:check`, is narrowed, not closed: the formatter's commands sit side by side in the profile, in `profile.sh` and in the `format:*` scripts, and the profile's [Workspace](node-pnpm/docs/workspace.md#git-hooks) says to add them to both. Having the gate read `profile.sh` would close it, but `pnpm` runs scripts through `cmd` on Windows, where `sh` is not always on the path.
+A formatter the hook runs can still be missing from `pnpm format:check`: the profile's [Workspace](node-pnpm/docs/workspace.md#git-hooks) says to add it to both, in `profile.sh` and the `format:*` scripts. Rejected: the gate reading `profile.sh`, because `pnpm` runs scripts through `cmd` on Windows, where `sh` is not always on the path. Found in [codenhub/template#18](https://github.com/codenhub/template/pull/18).
 
 ### The layout is the project's
 
@@ -89,19 +82,15 @@ The core does not fix `apps/` + `packages/`. A project is a single package or a 
 
 ### `node-pnpm` is the only profile at first
 
-The first profile was extracted from what the template was before the split, so the split is proven on a stack real projects use. A Rust, Python, or Ruby profile is added when a project needs one, and is written from that project, with a row in the table above and a job in `.github/workflows/template.yml`.
+A Rust, Python, or Ruby profile is added when a project needs one, written from that project, with a row in the table above and a job in `.github/workflows/template.yml`.
 
-Rejected: **a second profile now,** to prove the core is neutral. A profile nobody uses is a profile nobody verifies; it would look supported and be wrong in ways only its first user finds.
+Rejected: **a second profile now,** to prove the core is neutral. A profile nobody uses is one nobody verifies, and it would be wrong in ways only its first user finds.
 
 ### The label list is a `sh` script
 
 `.github/labels.sh` lists the labels, one `label` line each, and creates or updates them through `gh` when run. It needs only `gh` and the `sh` that git ships on every platform, which on Windows is reachable from PowerShell or `cmd` through a git alias, as `CONTRIBUTING.md` shows; the hooks rely on the same `sh`.
 
-Rejected: **a JSON list read by `node -e`,** the earlier design. A project without Node.js could not run it.
-
-Rejected: **a JSON list read by a `sh` loop through `jq`.** `jq` is not installed by default on Windows or on many Linux systems.
-
-Rejected: **the command as a profile value.** Each profile would carry its own command for a list that holds the same labels in every stack.
+Rejected: **a JSON list read by `node -e`,** which a project without Node.js cannot run; **read through `jq`,** which Windows and many Linux systems lack; and **the command as a profile value,** for a list that is the same in every stack.
 
 ## Add-ons
 
@@ -113,19 +102,19 @@ An add-on is a part some projects of one profile have and others do not, laid ov
 
 ### Why add-ons
 
-The project's websites drifted: each was built by copying another and telling agents to read the others, so each had something the rest lacked, such as a README, its documentation, a sitemap, or optimized images. A website the template holds, with written standards, gives each new site the same start and something to compare with.
+A website the template holds, with written standards, gives each new site the same start and something to compare with, instead of a copy of whichever site came before.
 
-Rejected: **the site inside `node-pnpm`.** Every Node.js project would get a website, libraries and CLIs too, and each one that deletes it would see it as removed in every comparison, with nothing to record that the deletion was meant.
+Rejected: **the site inside `node-pnpm`,** which every library and CLI would have to delete, and then see as removed in every comparison.
 
-Rejected: **a `node-pnpm-www` profile.** A project takes one profile, so the new one would repeat every file of `node-pnpm`, and the two copies would drift, the problem a split into core and profiles exists to avoid.
+Rejected: **a `node-pnpm-www` profile,** which would repeat every file of `node-pnpm`, and the two copies would drift.
 
 ### What an add-on may change
 
 An add-on owns its own files whole, as [A file lives in one place](#a-file-lives-in-one-place) says. A file the profile owns gets only the lines its own [steps for adding a package](node-pnpm/docs/tooling.md#adding-a-package) ask for: catalog entries, allowed install scripts, a reference in the root `tsconfig.json`, and a row in `docs/README.md`. The script makes those changes with `sed`, so they are the same each time, and fails when a line it looks for has moved, instead of changing nothing.
 
-Rejected: **the add-on carrying its own copy of those files.** It would replace the profile's whole file, so an improvement to the profile's version would not reach a project with the add-on, and comparing would show the add-on's copy against the profile's.
+Rejected: **the add-on carrying its own copy of those files,** which would keep the profile's later improvements from a project with the add-on.
 
-Rejected: **the changes as steps written in this README.** They are the same few lines for every project, and a step done by hand is a step done differently each time.
+Rejected: **the changes as steps in this README,** since a step done by hand is done differently each time.
 
 ## Creating a project
 
@@ -186,7 +175,7 @@ A project that applied the `www` add-on compares it the same way, as a third com
 git diff --stat -M --diff-filter=a FETCH_HEAD:profiles/addons/www
 ```
 
-The first command compares the core, and the second the profile: `FETCH_HEAD:profiles/node-pnpm` is that directory of the template, compared as if it were the repository root. Drop `--stat` to see the changes. Lines starting with `-` are the template's, and lines starting with `+` are the project's. `--diff-filter=a` leaves out files the other side does not have, so the profile's files do not show in the first command, the core's do not show in the second, and neither shows files only the project has. A file the template has and the project deleted shows as removed, and `-M` pairs a file the project moved with its template original, as `docs/{ci.md => pipeline.md}`. A file both moved and mostly rewritten is too different to pair, so it shows as removed; compare it by hand, with `git diff FETCH_HEAD:<template path> HEAD:<project path>`. The fetch adds no remote or ref beyond `FETCH_HEAD`, and changes no tracked file. The commands are POSIX shell; on Windows, run them from Git Bash.
+The first command compares the core, and the second the profile, with `FETCH_HEAD:profiles/node-pnpm` compared as if it were the repository root. Drop `--stat` to see the changes: `-` lines are the template's, `+` lines the project's. `--diff-filter=a` leaves out files only one side has, so neither command shows the other's files or the project's own. A file the project deleted shows as removed, and `-M` pairs a moved file with its original, as `docs/{ci.md => pipeline.md}`; one both moved and mostly rewritten shows as removed, so compare it with `git diff FETCH_HEAD:<template path> HEAD:<project path>`. The fetch adds no remote or ref beyond `FETCH_HEAD`. On Windows, run the commands from Git Bash.
 
 Judge each change on its own rather than each file: one file can hold a better section from each side. The project's placeholder values show up as differences on the lines that hold them, and are not changes to judge.
 
