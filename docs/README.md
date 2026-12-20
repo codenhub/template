@@ -8,7 +8,7 @@ scope: Index of the project documentation.
 
 `docs/` holds durable project knowledge. [Contributing](../CONTRIBUTING.md) contains the contributor workflow, and [agent instructions](../AGENTS.md) contain how agents work here. The [documentation guidelines](guidelines/documentation.md) define how these documents are written, what their status means, and how they change.
 
-Every document in `docs/` is listed here. Adding, moving, or deleting one updates this index in the same change.
+Every document in `docs/` is listed here.
 
 <!--
 The project's overview documents, for example:
@@ -23,13 +23,14 @@ The project's overview documents, for example:
 
 ## Guidelines
 
-| Document                                     | Contains                                                                                                         |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [Brand](guidelines/brand.md)                 | The name, the voice, and the visual identity, and why each was chosen.                                           |
-| [Code](guidelines/code.md)                   | Naming, design, errors, inputs and state, testing practices, and documentation in code.                          |
-| [Documentation](guidelines/documentation.md) | Metadata, prompts, status and authority, recording decisions, exceptions, document roles, layout, and the voice. |
-| [Stack](guidelines/stack.md)                 | The conventions of the project's languages and the tools that check them.                                        |
-| [Security](guidelines/security.md)           | Secrets, untrusted input, what stays out of logs, and reviewing a change.                                        |
+| Document                                     | Contains                                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Brand](guidelines/brand.md)                 | The name, voice, and visual identity, and why.                                             |
+| [Code](guidelines/code.md)                   | Naming, design, errors, inputs and state, testing, and comments.                           |
+| [Documentation](guidelines/documentation.md) | Headers, status and authority, decisions, exceptions, roles, layout, and contributor text. |
+| [Writing](guidelines/writing.md)             | Text for users, documents that teach, and the voice.                                       |
+| [Stack](guidelines/stack.md)                 | The languages' conventions and the tools that check them.                                  |
+| [Security](guidelines/security.md)           | Secrets, untrusted input, what stays out of logs, and reviewing a change.                  |
 
 <!-- The project's own guidelines, as rows of the table above. Delete the Brand row when the project has no brand guidelines or keeps them elsewhere. -->
 
@@ -45,9 +46,9 @@ The project's overview documents, for example:
 
 ## Specifications
 
-| Document                            | Contains                                                               |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| [Tests](specs/tests.md)             | Test categories, where each lives, and coverage.                       |
-| [Stack tests](specs/stack-tests.md) | The stack's runners, file names, configuration, scripts, and commands. |
+| Document                            | Contains                                                      |
+| ----------------------------------- | ------------------------------------------------------------- |
+| [Tests](specs/tests.md)             | Test categories, where each lives, and coverage.              |
+| [Stack tests](specs/stack-tests.md) | The stack's runners, file names, configuration, and commands. |
 
 <!-- The project's own specifications, as a table with the same columns, and any further sections such as guides for the people who use or run what the project ships. -->

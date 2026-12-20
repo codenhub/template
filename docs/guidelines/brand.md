@@ -30,7 +30,7 @@ How to use this file. Delete this comment once the brand is filled in.
 
 ## Voice
 
-The [documentation guidelines](documentation.md#voice) set the default voice for everything a person reads in this repository, with guardrails on where playfulness belongs. This section refines it for {{name}}: where the two differ on tone, this section wins for this project, and the guardrails hold either way. Leave it empty to use the default unchanged.
+The [writing guidelines](writing.md#voice) set the default voice for everything a person reads in this repository, with guardrails on where playfulness belongs. This section refines it for {{name}}: where the two differ on tone, this section wins for this project, and the guardrails hold either way. Leave it empty to use the default unchanged.
 
 <!--
 - Positioning, if the brand speaks to a market: who it is for, what it is, and the reason to believe it. List the assumptions it rests on until they are confirmed.
