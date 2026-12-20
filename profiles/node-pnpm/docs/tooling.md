@@ -1,16 +1,14 @@
 ---
 status: IMPLEMENTED
-last_updated: 2026-11-09
-scope: Setup, how the root scripts are implemented, the TypeScript and Vitest configuration, narrowing a run, and adding a package.
+last_updated: 2026-12-19
+scope: Setup, the TypeScript and Vitest configuration, narrowing a run, and adding a package.
 ---
 
 # Tooling
 
-[Workspace](workspace.md) names the root scripts and what each one guarantees. This document is how this project implements them.
+[Workspace](workspace.md) lists the root scripts, what each runs, and what each guarantees. This document covers setup, the TypeScript and Vitest configuration, narrowing a run, and adding a package.
 
 Every script runs from the repository root. There is no workspace CLI: the scripts call pnpm, Vitest, `tsc`, oxlint, oxfmt and Prettier directly, so each one is a command a contributor can read in `package.json` and run on its own. A workspace that outgrows plain scripts adds a CLI as a package of its own; until then a wrapper would be one more thing to learn and to keep in step.
-
-Markdown is formatted by Prettier with `proseWrap: "never"`, set in `.prettierrc.json5`, and the files it leaves alone are listed in `.prettierignore`; [Workspace](workspace.md#two-formatters) says why Prettier, not oxfmt, owns Markdown.
 
 ## Setup
 
@@ -24,22 +22,6 @@ Setup needs pnpm 10 or later on the `PATH`, installed apart from Node.js, with t
 `.nvmrc` pins Node.js. `nvm install` reads it, downloads that version when it is missing, and switches to it; with another version manager, install and use the version `.nvmrc` names. nvm for Windows does not read `.nvmrc`, and `nvm install` and `nvm use` without a version fail, so name it; in PowerShell, `nvm install (Get-Content .nvmrc)`, then `nvm use (Get-Content .nvmrc)`. Checked with nvm for Windows 1.2.2, and in the source of 2.0.1, whose `install` requires the version. [Workspace](workspace.md#toolchain) covers why the versions are pinned where they are.
 
 `pnpm install` runs the root `prepare` script, which points git at `.githooks/` through `core.hooksPath`. If lifecycle scripts were disabled during the install, run `git config core.hooksPath .githooks`.
-
-## Scripts
-
-| Script               | Runs                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `pnpm format:check`  | `oxfmt --check`, then `prettier --check` over `**/*.md`.                                    |
-| `pnpm format:fix`    | The same two formatters, rewriting files.                                                   |
-| `pnpm lint:check`    | `oxlint --deny-warnings`.                                                                   |
-| `pnpm lint:fix`      | `oxlint --fix`.                                                                             |
-| `pnpm typecheck`     | `tsc -b` over the solution in `tsconfig.json`: the root files and every referenced package. |
-| `pnpm test`          | `vitest run`: every package's and app's Vitest project, in one run.                         |
-| `pnpm test:watch`    | `vitest`, in watch mode.                                                                    |
-| `pnpm test:coverage` | `vitest run --coverage`, with a V8 coverage report in `coverage/`.                          |
-| `pnpm build`         | `pnpm -r --if-present run build`. A package without a `build` script is skipped.            |
-| `pnpm verify`        | The checks above in the order [Workspace](workspace.md#root-scripts) gives.                 |
-| `pnpm prepare`       | `git config core.hooksPath .githooks`, reporting rather than failing when git cannot.       |
 
 ## TypeScript and Vitest
 
@@ -56,10 +38,11 @@ Setup needs pnpm 10 or later on the `PATH`, installed apart from Node.js, with t
 
 ## Narrowing a run
 
-Vitest names each project in its own `vitest.config.ts`, so one package runs on its own, and a path runs one file:
+Vitest names each project in its own `vitest.config.ts`, so one package runs on its own, and a path after the script runs one directory or file:
 
 ```sh
 pnpm test --project <name>
+pnpm test packages/<directory>
 pnpm test packages/<directory>/src/<file>.test.ts
 pnpm test:watch --project <name>
 ```
