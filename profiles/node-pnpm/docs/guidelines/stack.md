@@ -1,6 +1,6 @@
 ---
 status: APPROVED
-last_updated: 2026-12-03
+last_updated: 2026-12-19
 scope: TypeScript, JavaScript, and Node.js conventions, on top of the coding guidelines.
 ---
 
@@ -25,7 +25,6 @@ The [coding guidelines](code.md) hold for every language in the project. This do
 - Prefer string-literal unions or `as const` objects to `enum`. `enum` is not erasable syntax: Node.js type stripping rejects it, so code that `tsc` and Vitest accept can fail when Node.js loads it. Tests of `enum` support are the exception. Rejected: allowing `enum` with its members named in UPPER_SNAKE_CASE, for that reason ([codenhub/codenhub@e3ae18df](https://github.com/codenhub/codenhub/commit/e3ae18df)).
 - Keep casts narrow and close to the boundary that justifies them.
 - Do not export types or values that are not part of the package or module API.
-- A function with three or more parameters takes a typed options object instead, under the exceptions the [coding guidelines](code.md#code) give.
 
 ## Modules and imports
 
@@ -37,8 +36,8 @@ The [coding guidelines](code.md) hold for every language in the project. This do
 ## Async and logging
 
 - Use `async`/`await` for asynchronous code.
-- Run independent async work in parallel with `Promise.all()`. Sequential awaits in a loop need a reason, given in the comment on the lint suppression they require.
-- `console` is for examples, CLIs, debugging utilities, entrypoints reporting startup failures, and deliberate diagnostics. Casual logging is not a substitute for error handling.
+- Run independent async work with `Promise.all()`. A sequential `await` in a loop gives its reason in the comment on the lint suppression it requires.
+- `console` is for examples, CLIs, debugging utilities, entrypoints reporting startup failures, and deliberate diagnostics.
 
 ## TSDoc
 

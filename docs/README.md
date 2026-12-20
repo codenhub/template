@@ -35,11 +35,11 @@ The project's overview documents, for example:
 
 ## Repository references
 
-| Document                  | Contains                                                                                                                            |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [Workspace](workspace.md) | The root scripts and what each guarantees, the shared tool configurations, the pinned toolchain, installs, and dependency versions. |
-| [Tooling](tooling.md)     | Setup, how the scripts are implemented, the compiler and test runner configuration, narrowing a run, and adding a package.          |
-| [CI](ci.md)               | The verification jobs, the setup action, action pinning, dependency updates, and branch protection.                                 |
+| Document                  | Contains                                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [Workspace](workspace.md) | The root scripts, what each runs and guarantees, the configuration files, the toolchain, installs, and versions. |
+| [Tooling](tooling.md)     | Setup, the compiler and test runner configuration, narrowing a run, and adding a package.                        |
+| [CI](ci.md)               | The jobs, the setup action, action pinning, dependency updates, branch protection, and Claude review.            |
 
 <!-- The project's own references for one repository area or process (for example assets or releases), as a table with the same columns. -->
 

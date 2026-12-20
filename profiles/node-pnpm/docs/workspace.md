@@ -1,28 +1,28 @@
 ---
 status: IMPLEMENTED
-last_updated: 2026-11-12
-scope: The root script names and what each guarantees, the shared tool configurations, the pinned toolchain, install rules, and how dependency versions are declared.
+last_updated: 2026-12-19
+scope: The root scripts, what each runs and guarantees, the shared tool configurations, the pinned toolchain, install rules, and how dependency versions are declared.
 ---
 
 # Workspace
 
-This document is the workspace's contract: the names of the root scripts and what each one guarantees, the configuration files every project shares, and how versions are declared. CI, the git hooks, and the agent instructions rely on it. How this project implements the scripts, narrows a run, and adds a package is in [Tooling](tooling.md).
+This document is the workspace's contract: the root scripts, what each runs and guarantees, the configuration files every project shares, and how versions are declared. CI, the git hooks, and the agent instructions rely on it. How this project implements the scripts, narrows a run, and adds a package is in [Tooling](tooling.md).
 
 ## Root scripts
 
-| Script               | Guarantees                                                                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm format:check`  | Every file is formatted: code, JSON and YAML by oxfmt, Markdown by Prettier. Reports, writes nothing.                                         |
-| `pnpm format:fix`    | The same two formatters, rewriting files.                                                                                                     |
-| `pnpm lint:check`    | oxlint passes over the repository, with warnings treated as errors.                                                                           |
-| `pnpm lint:fix`      | oxlint, applying its safe fixes.                                                                                                              |
-| `pnpm typecheck`     | Every package and the repository's own TypeScript type-check.                                                                                 |
-| `pnpm test`          | Every package's and app's unit and integration suites pass.                                                                                   |
-| `pnpm test:watch`    | The same, in watch mode.                                                                                                                      |
-| `pnpm test:coverage` | The same, with a coverage report in `coverage/`.                                                                                              |
-| `pnpm build`         | Every package that produces output builds, in dependency order.                                                                               |
-| `pnpm verify`        | `format:check`, `lint:check`, `build`, `typecheck` and `test`, in that order, then any check the project adds, stopping at the first failure. |
-| `pnpm prepare`       | Runs on install: points git at the committed hooks in `.githooks/`.                                                                           |
+| Script               | Runs                                                                                 | Guarantees                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format:check`  | `oxfmt --check`, then `prettier --check` over `**/*.md`                              | Every file is formatted: code, JSON and YAML by oxfmt, Markdown by Prettier. Writes nothing.                                                  |
+| `pnpm format:fix`    | `oxfmt`, then `prettier --write` over `**/*.md`                                      | The same two formatters, rewriting files.                                                                                                     |
+| `pnpm lint:check`    | `oxlint --deny-warnings`                                                             | oxlint passes over the repository, with warnings treated as errors.                                                                           |
+| `pnpm lint:fix`      | `oxlint --fix`                                                                       | oxlint's safe fixes, applied.                                                                                                                 |
+| `pnpm typecheck`     | `tsc -b` over the solution in `tsconfig.json`                                        | Every package and the repository's own TypeScript type-check.                                                                                 |
+| `pnpm test`          | `vitest run`, every package's and app's Vitest project in one run                    | Every package's and app's unit and integration suites pass.                                                                                   |
+| `pnpm test:watch`    | `vitest`                                                                             | The same, in watch mode.                                                                                                                      |
+| `pnpm test:coverage` | `vitest run --coverage`                                                              | The same, with a V8 coverage report in `coverage/`.                                                                                           |
+| `pnpm build`         | `pnpm -r --if-present run build`, skipping a package without a `build` script        | Every package that produces output builds, in dependency order.                                                                               |
+| `pnpm verify`        | The scripts above, as the next column orders them                                    | `format:check`, `lint:check`, `build`, `typecheck` and `test`, in that order, then any check the project adds, stopping at the first failure. |
+| `pnpm prepare`       | `git config core.hooksPath .githooks`, reporting rather than failing when git cannot | Runs on install: points git at the committed hooks in `.githooks/`.                                                                           |
 
 `pnpm verify` is what CI runs ([CI](ci.md)), so a green local `verify` predicts a green run. The order puts the cheapest checks first, so a formatting slip is reported in a second instead of after the tests. The build comes before type checking and tests because a package that imports another workspace package resolves it through that package's `exports`, which for a built package point at `dist/`: on a fresh clone, as in CI, a type check or a test run before the build cannot resolve the import and fails.
 
@@ -93,4 +93,4 @@ CI reads those same files rather than repeating a version: `pnpm/action-setup` t
 
 `pre-commit` itself knows nothing of the stack: it finds the staged files, keeps partly staged ones out of the rewrite, and calls `profile_fix` and `profile_check` from `.githooks/profile.sh`, which run oxfmt, Prettier, and oxlint. oxfmt is handed every staged file and formats those it understands, so the hook covers the same files as `pnpm format:check`, YAML and the formats oxfmt gains later included, with no list of extensions to fall behind. A project with code in another language, such as Rust or Go, adds its formatter to both functions and to the `format:fix` and `format:check` scripts, so the hook and the gate run the same formatter. When oxfmt also understands those files, the project lists them in `ignorePatterns` in `.oxfmtrc.json`. Its linter, like the type checker, belongs to `pnpm verify`.
 
-The hooks are wired by `core.hooksPath`, which the root `prepare` script sets on every install with `git config`. That is a local git setting rather than a tracked one, so a fresh clone runs no hooks until something sets it; doing it from `prepare` keeps a hook manager out of the dependency list. The setup step never fails an install: a tree without git, or without permission to write its config, reports and carries on.
+`prepare` sets `core.hooksPath` on every install because it is a local git setting, not a tracked one, so a fresh clone runs no hooks until something sets it; doing it on install keeps a hook manager out of the dependency list.

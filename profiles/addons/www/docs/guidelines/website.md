@@ -1,6 +1,6 @@
 ---
 status: IMPLEMENTED
-last_updated: 2026-12-17
+last_updated: 2026-12-19
 scope: The standards every public website of the project follows, in `apps/www`: its stack, structure, assets, pages, languages, generated files, headers, accessibility, performance, and delivery.
 ---
 
@@ -8,7 +8,7 @@ scope: The standards every public website of the project follows, in `apps/www`:
 
 These are the standards the project's public website follows, so it is built, structured, and delivered the same way as every other site made from the template. What the site says, its pages, and its design are in its [specification](../specs/website.md); this guideline is how any site is made, and the specification is what this one is.
 
-The standards come from four sites that grew apart before this guideline existed: each had something the others lacked, such as a README, its documentation, a sitemap, or optimized images. Each rule below says why, so a project that needs to depart from one can weigh what it gives up and record an [exception](documentation.md#exceptions).
+Each rule says why, so a project that needs to depart from one can weigh what it gives up and record an [exception](documentation.md#exceptions).
 
 ## Stack
 

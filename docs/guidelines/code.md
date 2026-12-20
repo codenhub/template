@@ -1,12 +1,12 @@
 ---
 status: APPROVED
-last_updated: 2026-11-23
+last_updated: 2026-12-19
 scope: Coding conventions for every part of the project, in any language.
 ---
 
 # Coding guidelines
 
-This document outlines the patterns, conventions, and guidelines to follow when working on this codebase. The [testing specification](../specs/tests.md) owns how tests are organized and run, and the [security guidelines](security.md) own how code keeps the project's security commitments. The [stack guidelines](stack.md) add the conventions of the project's languages and the tools that check them, such as casing and the format of API documentation.
+This document holds the coding conventions for every language in the project. The [testing specification](../specs/tests.md) owns how tests are organized and run, and the [security guidelines](security.md) own how code keeps the project's security commitments. The [stack guidelines](stack.md) add the conventions of the project's languages and the tools that check them, such as casing and the format of API documentation.
 
 ## Naming
 
@@ -19,9 +19,6 @@ Name by domain intent. Avoid names that say only the type or the mechanism, such
 
 ## Architecture and design
 
-- Single responsibility: each function, class, and module does one thing well.
-- High cohesion: logic that belongs together stays together.
-- Loose coupling: minimize dependencies between modules.
 - Prefer dependency injection to hard-coding. Whatever makes code hard to test or tied to one environment, such as the clock, randomness, the network, and storage, arrives as a dependency.
 - Keep each package's public surface small and intentional.
 - Keep dependency direction clear: shared code does not import app-specific code.
@@ -32,33 +29,19 @@ Name by domain intent. Avoid names that say only the type or the mechanism, such
 
 ### Fix it upstream
 
-When a dependency lacks something or gets it wrong, the fix goes upstream where the project can report it, and the project takes it from a release. A local workaround is temporary and names the issue it waits on, as [a defect found mid-task](../../CONTRIBUTING.md#a-defect-found-mid-task) describes. That holds for a third-party dependency as much as for one the project or its owner maintains; only the latter is fixed upstream by the project itself.
+When a dependency lacks something or gets it wrong, the fix goes upstream, and the project takes it from a release; a local workaround names the issue it waits on, as [a defect found mid-task](../../CONTRIBUTING.md#a-defect-found-mid-task) describes. That holds for a third-party dependency too, where the project reports the issue rather than fixing it.
 
 ## Code
 
-- Functions are small and clearly nameable.
-- Avoid magic numbers and strings: extract a value to a named constant when it has domain meaning or is reused.
-- Code should explain itself through its names.
-- Design for predictable, deterministic behavior. Time and randomness come from an injected source, so a test controls them.
-- Avoid god objects, feature envy, and long method chains.
-- Prefer readable code to clever code.
+Extract a magic number or string to a named constant when it has domain meaning or is reused. Literal values MAY stay inline when extraction makes code worse, such as protocol literals, header names, package names, CSS selectors, event names, SQL, test fixtures, one-off validation messages, and external API values used once near their boundary.
 
-Literal values MAY stay inline when extraction makes code worse, such as protocol literals, header names, package names, CSS selectors, event names, SQL, test fixtures, one-off validation messages, and external API values used once near their boundary.
-
-Function parameters:
-
-- 0–1 parameters: excellent.
-- 2 parameters: acceptable.
-- 3 or more: refactor into an options object.
-
-Exceptions: framework callbacks, test helpers, tiny local functions, and APIs where an object parameter would hide meaning instead of improving it.
+A function with three or more parameters takes an options object instead, except framework callbacks, test helpers, tiny local functions, and APIs where an object parameter would hide meaning instead of improving it.
 
 ## Concurrency and errors
 
 - Run independent asynchronous work concurrently. Waiting for each in turn needs a reason, given where the code does it.
 - Do not swallow errors silently.
 - Throw or return errors with enough context to debug them.
-- Do not log secrets, tokens, credentials, or private user data.
 - Logging is not a substitute for error handling.
 
 ## Inputs, failures, and state
@@ -74,19 +57,14 @@ Most review findings that hold up are about these, not about style: a [study of 
 
 ## Testing
 
-- Test behavior, edge cases, and error paths, not just the happy path.
 - One behavior per test, named by the behavior it proves, as a sentence (`returns an empty list when the input is null`).
-- Unit tests sit next to the code they test.
 - Mock the network, timers, and browser APIs. Test code whose job is file or database access against a real temporary directory or database where practical, and mock them elsewhere. Pure logic is tested directly.
 - Give each behavior decision a test that fails when the decision is reversed, and see a new test fail before keeping it.
 - A test that writes files uses its own directory under the system temporary directory, never the package or the current directory, and removes it afterwards.
 - Poll for a condition instead of sleeping a fixed time.
-- Prefer observable behavior to implementation details.
 - A change in behavior changes its tests in the same change.
 
 Rejected: mocking the filesystem and storage everywhere, because a mock answers only what the test tells it, so it cannot show containment, symlink, and stale-output bugs, such as those found in review threads on [codenhub/codenhub#24](https://github.com/codenhub/codenhub/pull/24#discussion_r3875960231), [#25](https://github.com/codenhub/codenhub/pull/25#discussion_r3888570403), and [#293](https://github.com/codenhub/codenhub/pull/293#discussion_r4304630356); a real temporary directory does.
-
-The [testing specification](../specs/tests.md) defines the test categories, configuration, scripts, and coverage target.
 
 ## Documentation in code
 
