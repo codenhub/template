@@ -57,8 +57,6 @@ git -c "alias.labels=!sh .github/labels.sh" labels
 
 It never deletes a label: deleting one strips it from every issue that carries it, so a label that is no longer listed is removed by hand.
 
-The `type:` and `status:` labels do not depend on the project, so a GitHub organization can set them as its default labels, and a new repository then starts with the labels the issue forms and Dependabot apply. Renaming a label on GitHub, rather than creating it again, keeps it on the issues that carry it.
-
 <!-- The project's own command for syncing the labels, when it derives `pkg:` and `app:` entries instead of listing them by hand. -->
 
 ### A defect found mid-task
@@ -81,15 +79,13 @@ Once the fix lands, searching for `<owner>/<repo>#123` finds every workaround to
 
 A defect or gap in a dependency you also maintain is fixed upstream, not around. File it in that dependency's repository, label the local issue that waits on it `status:upstream`, and mark the workaround with the upstream issue. Once the fix is released, raise the dependency to that version and remove every workaround that names the issue.
 
-Opening an issue is outward-facing. An agent drafts it and asks before filing, as it does before pushing.
-
 ## Branches
 
 Work happens on a branch. Do not commit to `main`.
 
 `main` is the branch CI verifies in full and, in a project that deploys from it, the one that deploys, so a commit that lands there directly is one nobody reviewed. A pre-push hook refuses to push to it.
 
-The exception is real but narrow: it takes an explicit request from a maintainer, in the moment, for that specific commit. An agent must ask and be told yes. Neither a general instruction to "just fix it" nor a previous approval carries over to the next commit.
+The exception takes a maintainer's explicit request, in the moment, for that specific commit. Neither a general instruction to "just fix it" nor a previous approval carries over to the next commit.
 
 Name the branch `<type>/<slug>`, where `<type>` is the [commit type](#type) of the work and `<slug>` is kebab-case. A version in the slug keeps its dots, as in `fix/validation-0.2-audit`.
 
@@ -148,15 +144,13 @@ Formatting churn, unrelated fixes, and drive-by refactors are their own commits 
 
 ### Co-authorship
 
-A commit an AI agent wrote or substantially shaped MUST carry a `Co-authored-by` trailer naming the **model**, not the tool or harness it ran in:
+A commit an AI agent wrote or substantially shaped MUST carry a `Co-authored-by` trailer naming the **model**, not the tool or harness it ran in, with the vendor's no-reply address when it publishes one:
 
 ```
 Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
-`Claude Opus 5.5`, not `Claude Code`; the model is what produced the change, and it is what someone auditing the history needs to know. A harness name records which client a person happened to open, which explains nothing about the commit. Use the model vendor's no-reply address when it publishes one.
-
-The human directing the work stays the commit author. The trailer is an addition to authorship, never a replacement for it.
+The model produced the change, so it is what someone auditing the history needs; a harness name only records which client was open. The human directing the work stays the commit author.
 
 ## Validation
 
@@ -174,8 +168,6 @@ It runs the same checks CI runs. Report any step that was skipped or failed.
 
 Every change reaches `main` through a pull request, and CI verifies it.
 
-Pushing a branch and opening a pull request are outward-facing actions. An agent asks first and does neither on its own initiative.
-
 Keep a pull request to one subject. A branch that fixes a bug and also restructures a doc is two pull requests, for the same reason a commit that does both is two commits.
 
 A subject is what a reviewer can approve in one decision. A change to a repository-wide rule, such as a guideline, a specification, or the root `AGENTS.md`, is its own pull request, even when one task produced it along with the work it governs. It merges before the work that follows it, so the rule is reviewed as a rule and not as a side effect of a fix.
@@ -188,29 +180,16 @@ A pull request that resolves an issue says `Fixes #123` in its description, so m
 
 ### AI review
 
-No AI reviewer runs on its own: automatic reviews are off in the CodeRabbit, cubic, and Codex dashboards, and Claude runs only from a workflow that answers a mention. Each one draws on a limited allowance, so a review is asked for on the pull requests that need it rather than spent on every push:
+No AI reviewer runs on its own: automatic reviews are off in the CodeRabbit, cubic, and Codex dashboards, and Claude runs only from a workflow that answers a mention. Each draws on a limited allowance, so ask once a pull request is ready, not while it is a draft, and again only after a change worth a second look. A change to what the project ships, CI, or a security property earns a review; a typo or a dependency bump does not.
 
-| Reviewer   | Ask with                                 | Draws on                                               |
-| ---------- | ---------------------------------------- | ------------------------------------------------------ |
-| CodeRabbit | a `@coderabbitai review` comment         | its open source plan, a few reviews an hour per author |
-| cubic      | a `@cubic-dev-ai review this PR` comment | its free plan                                          |
-| Codex      | a `@codex review` comment                | the maintainer's ChatGPT subscription                  |
-| Claude     | a `@claude review` comment               | the maintainer's Claude subscription                   |
+| Reviewer   | Ask with                       | Draws on                                               | Pick it for                                                                                                                                                                                   |
+| ---------- | ------------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CodeRabbit | `@coderabbitai review`         | its open source plan, a few reviews an hour per author | A routine change, such as a doc, a page, or a refactor that keeps behavior. It comments broadly, and its allowance comes back within the hour.                                                |
+| Codex      | `@codex review`                | the maintainer's ChatGPT subscription                  | Logic, such as a parser, a state machine, or an edge case a test could miss. It reports only severe issues.                                                                                   |
+| Claude     | `@claude review`               | the maintainer's Claude subscription                   | A change the repository's rules govern, such as a public contract, a specification, CI, or a generated file. It reads no comment but the mention, so put the context it needs in the mention. |
+| cubic      | `@cubic-dev-ai review this PR` | its free plan                                          | The second opinion. Its allowance is the smallest and does not come back within the hour.                                                                                                     |
 
-Ask once the pull request is ready, not while it is a draft, and again only after a change worth a second look. A change to what the project ships, CI, or a security property earns a review; a typo or a dependency bump does not.
-
-One reviewer is the default. Pick it by what the change risks:
-
-- **CodeRabbit** for a routine change: a doc, a page, a refactor that keeps behavior. It comments broadly, small things included, and its hourly allowance comes back on its own, so it is the one to spend freely.
-- **Codex** for logic: a parser, a state machine, an edge case a test could miss. It reports only severe issues, so a quiet review is a meaningful one.
-- **Claude** for a change the repository's own rules govern: a public contract, a specification, CI, a generated file. It reads `AGENTS.md` and `CONTRIBUTING.md` before the diff, so it checks the change against them. It reads no other comment on the pull request, so put any context it needs from the conversation in the `@claude review` comment.
-- **cubic** as the second opinion. Its allowance is the smallest and does not come back within the hour, so it is kept for the pull requests below.
-
-Ask a second reviewer, of a different model, when a missed defect would reach users before anyone noticed: a change to a public contract, a security property, or the release and deployment workflows. When two reviewers disagree, the finding with a concrete failing case wins, whichever one raised it.
-
-An agent asks for a review only when the maintainer tells it to, and names the reviewer. The allowances are shared by every pull request, and an agent cannot see how much of one is left.
-
-A finding is weighed like any review comment: fix it, or answer why not, and resolve the thread either way.
+Ask one reviewer by default, and a second, of a different model, when a missed defect would reach users before anyone noticed: a change to a public contract, a security property, or the release and deployment workflows. When two disagree, the finding with a concrete failing case wins. Weigh a finding like any review comment: fix it, or answer why not, and resolve the thread either way.
 
 A pull request that builds on another unmerged one targets that one's branch and names it in its description. Merge them in order, the base first. GitHub then deletes the merged branch, with the setting [CI](docs/ci.md#branch-protection) recommends, and retargets the next pull request to `main`; merged out of order or before that retarget, it lands in the other branch instead of `main`.
 
@@ -222,8 +201,6 @@ Bump the version and record what users need to know in an ordinary pull request 
 
 <!-- What a release is in this project, such as a version tag that publishes packages or an image, or a deployment, and the commands that make one. Write "This project has no releases yet." when it has none. -->
 
-Pushing a release tag and deploying are outward-facing actions. An agent asks first and never does either on its own initiative.
-
 ## Hooks
 
 Three hooks run locally, all from `.githooks/`:
@@ -234,14 +211,6 @@ Three hooks run locally, all from `.githooks/`:
 | `commit-msg` | The subject line shape described above                       |
 | `pre-push`   | Refuses a direct push to `main`, and a misnamed branch       |
 
-`--no-verify` bypasses them: on `git commit` for the first two, on `git push` for the last. It is for the commit that genuinely has to land unfixed, and an agent that reaches for it MUST say so in the same breath rather than quietly routing around a failing check. The whole point of a hook is that skipping one is visible.
+`--no-verify` bypasses them: on `git commit` for the first two, on `git push` for the last. It is for the commit that genuinely has to land unfixed, and whoever uses it says so in the same breath; a hook is only worth having while skipping one is visible. Each hook's header comment says why it checks that much and no more, and [Workspace](docs/workspace.md#git-hooks) says which tools `pre-commit` runs for the stack.
 
-### Why each hook does that much and no more
-
-`pre-commit` runs only the formatters and linters, the checks `.githooks/profile.sh` declares for the stack. Type checking and tests take minutes, and a hook that slow gets bypassed until it may as well not exist; `{{verify}}` is where the rest belongs. [Workspace](docs/workspace.md#git-hooks) says which tools the profile runs and how the hooks are set up.
-
-`pre-commit` reads files from the working tree rather than from the index. For a file that is only partly staged that matters: the hook never rewrites it, because re-staging would sweep in the parts deliberately left out of the commit, and it checks the file as it sits on disk. A commit whose staged content is already clean can therefore still fail. The reverse also holds: when the file was formatted on disk after its changes were staged, the hook passes while the staged content is still unformatted, and `{{verify}}` in CI then fails it. After formatting a partly staged file, stage the formatted parts again and review the staged content with `git diff --cached`. The alternative, skipping such files, would let unformatted code through in every case rather than this one.
-
-`commit-msg` checks the subject line and nothing else. A body is optional, and no hook can tell whether a message describes the commit honestly, so the mechanical half is automated and the rest stays with review. Merges, reverts, and `fixup!`, `squash!`, and `amend!` markers pass unchecked: git composes those subjects, and rejecting a message nobody wrote would only train people to reach for `--no-verify` out of habit, which costs the checks that do matter. The 72-character limit is where practice already sat rather than a number from a style guide: a subject that does not fit is either merely long or joins two changes with "and", which is the split the convention asks for anyway.
-
-`pre-push` reads the destination ref rather than the branch you are standing on, so its refusal to push to `main` holds for a push from `main`, for an explicit refspec that targets it from elsewhere, and for a `--delete`. It also refuses a branch whose name is not `<type>/<slug>`. That check sits in a hook rather than in wording alone because the name is often not a choice anyone made: an agent harness creates `claude/...` or `codex/...` before the agent has read a file, and a rule about naming a branch does not read as applying to a branch that already has a name. Deleting a remote branch passes whatever it is called, since removing a misnamed branch is the cleanup, and tags are not checked.
+`pre-commit` checks a partly staged file as it sits on disk and never rewrites it, since re-staging would sweep in the parts left out of the commit. A commit whose staged content is clean can therefore fail, and a file formatted on disk after its changes were staged passes the hook and then fails `{{verify}}` in CI. After formatting a partly staged file, stage the formatted parts again and check `git diff --cached`.
